@@ -1,0 +1,107 @@
+package fr.urn.mastersime.model;
+
+import jakarta.annotation.PostConstruct;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.faces.context.FacesContext;
+import jakarta.servlet.ServletContext;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+// Bean CDI unique, partagé par tous les utilisateurs
+@ApplicationScoped
+public class TaskRepository {
+
+    private static final String TASKS_FILE = "/WEB-INF/tasks.txt";
+    private List<Task> tasks = new ArrayList<>();
+    private int nextId = 1;
+    @PostConstruct
+    public void init() {
+        ServletContext context = (ServletContext) FacesContext.getCurrentInstance()
+                .getExternalContext().getContext();
+        String realPath = context.getRealPath(TASKS_FILE);
+        try {
+            List<String> lines = Files.readAllLines(Path.of(realPath));
+            for (String line : lines) {
+                Task task = parseLine(line);
+                if (task != null) {
+                    tasks.add(task);
+                    if (task.getId() >= nextId) {
+                        nextId = task.getId() + 1;
+                    }
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Impossible de lire " + TASKS_FILE + " : " + e.getMessage());
+        }
+        System.out.println("TaskRepository : " + tasks.size() + " taches chargees");
+    }
+
+    private Task parseLine(String line) {
+        line = line.trim();
+        int first = line.indexOf(',');
+        int second = line.indexOf(',', first + 1);
+        int last = line.lastIndexOf(',');
+        if (first < 0 || second < 0 || last <= second) {
+            return null;
+        }
+        try {
+            int id = Integer.parseInt(line.substring(0, first));
+            String name = line.substring(first + 1, second);
+            String description = line.substring(second + 1, last);
+            Task.Status status = Task.Status.valueOf(line.substring(last + 1).trim());
+            return new Task(id, name, description, status);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    public void add(Task task) {
+        task.setId(nextId);
+        nextId++;
+        tasks.add(task);
+    }
+
+
+    
+    public Task findById(int id) {
+        for (Task task : tasks) {
+            if (task.getId() == id) {
+                return task;
+            }
+        }
+        return null;
+    }
+
+    public List<Task> findByStatus(Task.Status status) {
+        List<Task> result = new ArrayList<>();
+        for (Task task : tasks) {
+            if (task.getStatus() == status) {
+                result.add(task);
+            }
+        }
+        return result;
+    }
+
+    public boolean update(Task updated) {
+        Task task = findById(updated.getId());
+        if (task == null) {
+            return false;
+        }
+        task.setName(updated.getName());
+        task.setDescription(updated.getDescription());
+        task.setStatus(updated.getStatus());
+        return true;
+    }
+
+    public boolean delete(int id) {
+        Task task = findById(id);
+        if (task == null) {
+            return false;
+        }
+        tasks.remove(task);
+        return true;
+    }
+}
