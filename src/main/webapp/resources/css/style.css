@@ -1,0 +1,27 @@
+/* Styles propres à Taskboard, en complément de Bootstrap */
+.task-column .card-header {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+}
+
+.task-item {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.task-item:last-child {
+    border-bottom: none;
+}
+
+.task-item a {
+    font-size: 1.1rem;
+}
+
+.task-item p {
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
+}
+
+textarea.form-control {
+    min-height: 120px;
+}
