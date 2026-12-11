@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
-      xmlns:ui="jakarta.faces.facelets">
+    xmlns:ui="jakarta.faces.facelets">
 <h:head>
     <title>Taskboard</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
@@ -11,8 +11,60 @@
     <ui:include src="/WEB-INF/header.xhtml" />
 
     <main class="container flex-grow-1">
-        <h1>Task list</h1>
-        <p>Jakarta Faces fonctionne : 2 + 3 = #{2 + 3}</p>
+        <h1 class="mb-3">Task list</h1>
+
+        <div class="row">
+            <!-- Colonne TODO -->
+            <div class="col-md-4 mb-3">
+                <div class="card task-column">
+                    <div class="card-header"><i class="bi bi-card-list"></i> Todo</div>
+                    <ui:repeat var="task" value="#{taskList.todoTasks}">
+                        <div class="task-item">
+                            <h:link outcome="details" value="##{task.id} #{task.name}">
+                                <f:param name="id" value="#{task.id}" />
+                            </h:link>
+                            <p>#{task.description}</p>
+                        </div>
+                    </ui:repeat>
+                    <h:outputText value="No task" rendered="#{empty taskList.todoTasks}"
+                                styleClass="task-item text-muted d-block" />
+                </div>
+            </div>
+
+            <!-- Colonne DOING -->
+            <div class="col-md-4 mb-3">
+                <div class="card task-column">
+                    <div class="card-header"><i class="bi bi-list-check"></i> Doing</div>
+                    <ui:repeat var="task" value="#{taskList.doingTasks}">
+                        <div class="task-item">
+                            <h:link outcome="details" value="##{task.id} #{task.name}">
+                                <f:param name="id" value="#{task.id}" />
+                            </h:link>
+                            <p>#{task.description}</p>
+                        </div>
+                    </ui:repeat>
+                    <h:outputText value="No task" rendered="#{empty taskList.doingTasks}"
+                                styleClass="task-item text-muted d-block" />
+                </div>
+            </div>
+
+            <!-- Colonne DONE -->
+            <div class="col-md-4 mb-3">
+                <div class="card task-column">
+                    <div class="card-header"><i class="bi bi-check-lg"></i> Done</div>
+                    <ui:repeat var="task" value="#{taskList.doneTasks}">
+                        <div class="task-item">
+                            <h:link outcome="details" value="##{task.id} #{task.name}">
+                                <f:param name="id" value="#{task.id}" />
+                            </h:link>
+                            <p>#{task.description}</p>
+                        </div>
+                    </ui:repeat>
+                    <h:outputText value="No task" rendered="#{empty taskList.doneTasks}"
+                                styleClass="task-item text-muted d-block" />
+                </div>
+            </div>
+        </div>
     </main>
 
     <ui:include src="/WEB-INF/footer.xhtml" />
