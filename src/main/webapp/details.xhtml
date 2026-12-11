@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets">
+<!-- Lit l'id de l'URL puis appelle onload() avant l'affichage -->
+<f:metadata>
+    <f:viewParam name="id" value="#{detailedTask.id}" />
+    <f:viewAction action="#{detailedTask.onload}" />
+</f:metadata>
+<h:head>
+    <title>Taskboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <h:outputStylesheet library="css" name="style.css" />
+</h:head>
+<h:body styleClass="d-flex flex-column min-vh-100">
+    <ui:include src="/WEB-INF/header.xhtml" />
+
+    <main class="container flex-grow-1">
+        <h1 class="mb-3">
+            <h:outputText value="Task number #{detailedTask.id}" rendered="#{detailedTask.found}" />
+            <h:outputText value="Task not found" rendered="#{not detailedTask.found}" />
+        </h1>
+
+        <h:messages globalOnly="true" styleClass="list-unstyled text-danger" />
+
+        <h:link outcome="tasks" value="Back to the task list" rendered="#{not detailedTask.found}"
+                styleClass="btn btn-secondary" />
+
+        <h:form id="taskForm" rendered="#{detailedTask.found}" styleClass="col-md-6 px-0">
+            <div class="mb-3">
+                <h:outputLabel for="name" value="Task name:" styleClass="form-label" />
+                <h:inputText id="name" value="#{detailedTask.name}" styleClass="form-control" />
+                <h:message for="name" styleClass="text-danger small d-block" />
+            </div>
+
+            <div class="mb-3">
+                <h:outputLabel for="description" value="Task description:" styleClass="form-label" />
+                <h:inputTextarea id="description" value="#{detailedTask.description}" rows="4" styleClass="form-control" />
+                <h:message for="description" styleClass="text-danger small d-block" />
+            </div>
+
+            <div class="mb-4">
+                <h:outputLabel for="status" value="Task status:" styleClass="form-label" />
+                <h:selectOneMenu id="status" value="#{detailedTask.status}" styleClass="form-select w-auto">
+                    <f:selectItems value="#{detailedTask.statuses}" />
+                </h:selectOneMenu>
+                <h:message for="status" styleClass="text-danger small d-block" />
+            </div>
+
+            <h:commandButton value="Update Task" action="#{detailedTask.update()}" styleClass="btn btn-primary me-3" />
+            <h:commandButton value="Delete Task" action="#{detailedTask.delete()}" immediate="true"
+                            styleClass="btn btn-danger me-3" />
+            <h:commandButton value="Cancel" action="tasks?faces-redirect=true" immediate="true"
+                            styleClass="btn btn-secondary" />
+        </h:form>
+    </main>
+
+    <ui:include src="/WEB-INF/footer.xhtml" />
+</h:body>
+</html>
