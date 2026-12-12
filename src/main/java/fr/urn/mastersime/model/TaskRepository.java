@@ -1,5 +1,5 @@
 package fr.urn.mastersime.model;
-
+import jakarta.annotation.PreDestroy;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.faces.context.FacesContext;
@@ -17,13 +17,14 @@ public class TaskRepository {
     private static final String TASKS_FILE = "/WEB-INF/tasks.txt";
     private List<Task> tasks = new ArrayList<>();
     private int nextId = 1;
+    private String filePath;
     @PostConstruct
     public void init() {
         ServletContext context = (ServletContext) FacesContext.getCurrentInstance()
                 .getExternalContext().getContext();
-        String realPath = context.getRealPath(TASKS_FILE);
+        filePath = context.getRealPath(TASKS_FILE);
         try {
-            List<String> lines = Files.readAllLines(Path.of(realPath));
+            List<String> lines = Files.readAllLines(Path.of(filePath));
             for (String line : lines) {
                 Task task = parseLine(line);
                 if (task != null) {
@@ -37,6 +38,22 @@ public class TaskRepository {
             System.out.println("Impossible de lire " + TASKS_FILE + " : " + e.getMessage());
         }
         System.out.println("TaskRepository : " + tasks.size() + " taches chargees");
+    }
+
+    // Appelée par le conteneur avant la destruction du bean, à l'arrêt de l'application
+    @PreDestroy
+    public void save() {
+        List<String> lines = new ArrayList<>();
+        for (Task task : tasks) {
+            String description = task.getDescription().replace("\r", " ").replace("\n", " ");
+            lines.add(task.getId() + "," + task.getName() + "," + description + "," + task.getStatus());
+        }
+        try {
+            Files.write(Path.of(filePath), lines);
+            System.out.println("TaskRepository : " + tasks.size() + " taches sauvegardees");
+        } catch (IOException e) {
+            System.out.println("Impossible d'ecrire " + TASKS_FILE + " : " + e.getMessage());
+        }
     }
 
     private Task parseLine(String line) {
