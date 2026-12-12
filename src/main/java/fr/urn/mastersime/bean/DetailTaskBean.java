@@ -11,7 +11,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
-
+import java.time.LocalDate;
 // Backing bean de details.xhtml ; @ViewScoped : même instance tant qu'on reste sur la page
 @Named("detailedTask")
 @ViewScoped
@@ -35,7 +35,7 @@ public class DetailTaskBean implements Serializable {
     private String description;
 
     private Task.Status status;
-
+    private LocalDate dueDate;
     // Appelée par f:viewAction avant l'affichage : charge la tâche dont l'id est dans l'URL
     public void onload() {
         Task task = repository.findById(id);
@@ -44,11 +44,13 @@ public class DetailTaskBean implements Serializable {
             name = task.getName();
             description = task.getDescription();
             status = task.getStatus();
+            dueDate = task.getDueDate();
         }
     }
 
     public String update() {
         Task updated = new Task(id, name.trim(), description.trim(), status);
+        updated.setDueDate(dueDate);
         if (!repository.update(updated)) {
             addError("This task no longer exists");
             return null;
@@ -108,5 +110,12 @@ public class DetailTaskBean implements Serializable {
 
     public void setStatus(Task.Status status) {
         this.status = status;
+    }
+        public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
     }
 }

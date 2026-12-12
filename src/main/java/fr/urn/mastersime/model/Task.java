@@ -1,7 +1,7 @@
 package fr.urn.mastersime.model;
 
 import java.io.Serializable;
-
+import java.time.LocalDate;
 public class Task implements Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -13,6 +13,7 @@ public class Task implements Serializable {
     private String name;
     private String description;
     private Status status;
+    private LocalDate dueDate;
     // Constructeur par défaut obligatoire pour un JavaBean
     public Task() {
         this.status = Status.TODO;
@@ -50,5 +51,19 @@ public class Task implements Serializable {
     }
     public void setStatus(Status status) {
         this.status = status;
+    }
+
+
+        public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
+    }
+
+    // Vraie si l'échéance est dépassée et que la tâche n'est pas terminée (bonus 5.5)
+    public boolean isOverdue() {
+        return dueDate != null && dueDate.isBefore(LocalDate.now()) && status != Status.DONE;
     }
 }

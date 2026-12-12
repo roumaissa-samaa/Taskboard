@@ -33,11 +33,16 @@
                 </h:selectOneMenu>
                 <h:message for="status" styleClass="text-danger small d-block" />
             </div>
-
+            <div class="mb-4">
+                <h:outputLabel for="dueDate" value="Due date (dd/MM/yyyy):" styleClass="form-label" />
+                <h:inputText id="dueDate" value="#{newTask.dueDate}" validator="#{newTask.validateDueDate}" converterMessage="Invalid date, expected format: dd/MM/yyyy" styleClass="form-control w-auto">
+                    <f:convertDateTime type="localDate" pattern="dd/MM/yyyy" />
+                </h:inputText>
+                <h:message for="dueDate" styleClass="text-danger small d-block" />
+            </div>
             <h:commandButton value="Create Task" action="#{newTask.create()}" styleClass="btn btn-primary me-3" />
-            <!-- immediate="true" : le bouton Cancel ignore la validation des champs (énoncé 5.4) -->
-            <h:commandButton value="Cancel" action="tasks?faces-redirect=true" immediate="true"
-                            styleClass="btn btn-secondary" />
+            <!-- immediate="true" : le bouton Cancel ignore la validation des champs -->
+            <h:commandButton value="Cancel" action="tasks?faces-redirect=true" immediate="true" styleClass="btn btn-secondary" />
         </h:form>
     </main>
 

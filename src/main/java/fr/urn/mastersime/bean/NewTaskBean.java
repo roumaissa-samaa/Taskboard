@@ -8,7 +8,11 @@ import jakarta.inject.Named;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.component.UIComponent;
+import jakarta.faces.component.UIInput;
+import jakarta.faces.context.FacesContext;
+import java.time.LocalDate;
 // Backing bean de form.xhtml : reçoit la saisie puis crée la tâche
 @Named("newTask")
 @RequestScoped
@@ -28,6 +32,7 @@ public class NewTaskBean {
     private String description;
 
     private Task.Status status = Task.Status.TODO;
+    private LocalDate dueDate;
 
     // Action du bouton "Create Task" : renvoie la vue suivante
     public String create() {
@@ -35,10 +40,30 @@ public class NewTaskBean {
         task.setName(name.trim());
         task.setDescription(description.trim());
         task.setStatus(status);
+        task.setDueDate(dueDate);
         repository.add(task);
         return "tasks?faces-redirect=true";
     }
+    // Validateur personnalisé refuse une date d'échéance déjà passée à la création
+    public void validateDueDate(FacesContext context, UIComponent component, Object value) {
+        if (value == null) {
+            return;
+        }
+        LocalDate date = (LocalDate) value;
+        if (date.isBefore(LocalDate.now())) {
+            ((UIInput) component).setValid(false);
+            FacesMessage message = new FacesMessage("The due date must not be in the past");
+            context.addMessage(component.getClientId(context), message);
+        }
+    }
 
+        public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
+    }
     public Task.Status[] getStatuses() {
         return Task.Status.values();
     }

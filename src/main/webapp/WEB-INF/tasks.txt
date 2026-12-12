@@ -1,10 +1,10 @@
-1,A first task,This is the description of my first task,TODO
-2,A second task,This is the description of my second task,TODO
-3,A third task,This is the description of my third task,TODO
-4,A fourth task,This is the description of my fourth task,TODO
-5,A task in progress,This task is in progress but not finished yet,DOING
-6,A task already done,This task is done!,DONE
-7,Another task already done,This one is very important and I'm glad it is finnaly done,DONE
-8,An urgent task in progress,I really need to do this task asap. This is the most urgent task and it must be done before all other tasks,DOING
-9,An optionnal task,This task is not urgent and can wait for every other tasks to be done first,TODO
-10,Another task in progress,This task is not important but it would be nice if it's done soon,DOING
+1,A first task,,This is the description of my first task,TODO
+2,A second task,2026-12-31,This is the description of my second task,TODO
+3,A third task,2026-12-05,This is the description of my third task,TODO
+4,A fourth task,,This is the description of my fourth task,TODO
+5,A task in progress,,This task is in progress but not finished yet,DOING
+6,A task already done,2026-11-30,This task is done!,DONE
+7,Another task already done,,This one is very important and I'm glad it is finnaly done,DONE
+8,An urgent task in progress,2026-12-01,I really need to do this task asap. This is the most urgent task and it must be done before all other tasks,DOING
+9,An optionnal task,,This task is not urgent and can wait for every other tasks to be done first,TODO
+10,Another task in progress,2027-01-15,This task is not important but it would be nice if it's done soon,DOING

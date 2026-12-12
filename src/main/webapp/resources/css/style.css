@@ -25,3 +25,14 @@
 textarea.form-control {
     min-height: 120px;
 }
+
+.task-due {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.task-overdue a,
+.task-overdue p,
+.task-overdue .task-due {
+    color: #dc3545;
+}

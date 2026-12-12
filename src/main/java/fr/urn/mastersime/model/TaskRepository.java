@@ -9,7 +9,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 // Bean CDI unique, partagé par tous les utilisateurs
 @ApplicationScoped
 public class TaskRepository {
@@ -46,7 +47,11 @@ public class TaskRepository {
         List<String> lines = new ArrayList<>();
         for (Task task : tasks) {
             String description = task.getDescription().replace("\r", " ").replace("\n", " ");
-            lines.add(task.getId() + "," + task.getName() + "," + description + "," + task.getStatus());
+            String date = "";
+            if (task.getDueDate() != null) {
+                date = task.getDueDate().toString();
+            }
+            lines.add(task.getId() + "," + task.getName() + "," + date + "," + description + "," + task.getStatus());
         }
         try {
             Files.write(Path.of(filePath), lines);
@@ -56,25 +61,32 @@ public class TaskRepository {
         }
     }
 
-    private Task parseLine(String line) {
+        private Task parseLine(String line) {
         line = line.trim();
         int first = line.indexOf(',');
         int second = line.indexOf(',', first + 1);
+        int third = line.indexOf(',', second + 1);
         int last = line.lastIndexOf(',');
-        if (first < 0 || second < 0 || last <= second) {
+        if (first < 0 || second < 0 || third < 0 || last <= third) {
             return null;
         }
         try {
             int id = Integer.parseInt(line.substring(0, first));
             String name = line.substring(first + 1, second);
-            String description = line.substring(second + 1, last);
+            String date = line.substring(second + 1, third);
+            String description = line.substring(third + 1, last);
             Task.Status status = Task.Status.valueOf(line.substring(last + 1).trim());
-            return new Task(id, name, description, status);
-        } catch (IllegalArgumentException e) {
+            Task task = new Task(id, name, description, status);
+            if (!date.isEmpty()) {
+                task.setDueDate(LocalDate.parse(date));
+            }
+            return task;
+                } catch (IllegalArgumentException e) {
+            return null;
+        } catch (DateTimeParseException e) {
             return null;
         }
     }
-
     public void add(Task task) {
         task.setId(nextId);
         nextId++;
@@ -110,6 +122,7 @@ public class TaskRepository {
         task.setName(updated.getName());
         task.setDescription(updated.getDescription());
         task.setStatus(updated.getStatus());
+        task.setDueDate(updated.getDueDate());
         return true;
     }
 

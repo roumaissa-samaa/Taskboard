@@ -19,11 +19,15 @@
                 <div class="card task-column">
                     <div class="card-header"><i class="bi bi-card-list"></i> Todo</div>
                     <ui:repeat var="task" value="#{taskList.todoTasks}">
-                        <div class="task-item">
+                        <div class="task-item #{task.overdue ? 'task-overdue' : ''}">
                             <h:link outcome="details" value="##{task.id} #{task.name}">
                                 <f:param name="id" value="#{task.id}" />
                             </h:link>
                             <p>#{task.description}</p>
+                            <h:outputText value="Due: " rendered="#{not empty task.dueDate}" styleClass="task-due" />
+                            <h:outputText value="#{task.dueDate}" rendered="#{not empty task.dueDate}" styleClass="task-due">
+                                <f:convertDateTime type="localDate" pattern="dd/MM/yyyy" />
+                            </h:outputText>
                         </div>
                     </ui:repeat>
                     <h:outputText value="No task" rendered="#{empty taskList.todoTasks}"
@@ -36,11 +40,15 @@
                 <div class="card task-column">
                     <div class="card-header"><i class="bi bi-list-check"></i> Doing</div>
                     <ui:repeat var="task" value="#{taskList.doingTasks}">
-                        <div class="task-item">
+                        <div class="task-item #{task.overdue ? 'task-overdue' : ''}">
                             <h:link outcome="details" value="##{task.id} #{task.name}">
                                 <f:param name="id" value="#{task.id}" />
                             </h:link>
                             <p>#{task.description}</p>
+                            <h:outputText value="Due: " rendered="#{not empty task.dueDate}" styleClass="task-due" />
+                            <h:outputText value="#{task.dueDate}" rendered="#{not empty task.dueDate}" styleClass="task-due">
+                                <f:convertDateTime type="localDate" pattern="dd/MM/yyyy" />
+                            </h:outputText>
                         </div>
                     </ui:repeat>
                     <h:outputText value="No task" rendered="#{empty taskList.doingTasks}"
@@ -53,15 +61,18 @@
                 <div class="card task-column">
                     <div class="card-header"><i class="bi bi-check-lg"></i> Done</div>
                     <ui:repeat var="task" value="#{taskList.doneTasks}">
-                        <div class="task-item">
+                        <div class="task-item #{task.overdue ? 'task-overdue' : ''}">
                             <h:link outcome="details" value="##{task.id} #{task.name}">
                                 <f:param name="id" value="#{task.id}" />
                             </h:link>
                             <p>#{task.description}</p>
+                            <h:outputText value="Due: " rendered="#{not empty task.dueDate}" styleClass="task-due" />
+                            <h:outputText value="#{task.dueDate}" rendered="#{not empty task.dueDate}" styleClass="task-due">
+                                <f:convertDateTime type="localDate" pattern="dd/MM/yyyy" />
+                            </h:outputText>
                         </div>
                     </ui:repeat>
-                    <h:outputText value="No task" rendered="#{empty taskList.doneTasks}"
-                                styleClass="task-item text-muted d-block" />
+                    <h:outputText value="No task" rendered="#{empty taskList.doneTasks}" styleClass="task-item text-muted d-block" />
                 </div>
             </div>
         </div>
